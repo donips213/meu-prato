@@ -10,7 +10,7 @@ async function relogio(pedir){if(!N||hcRun)return;hcRun=1;let n=0,erros=0;try{
  if(ok('sleep'))await tr(async()=>{const r=await N.Health.readSamples({dataType:'sleep',startDate:new Date(+pd(ds[0])-12*36e5).toISOString(),endDate:fim,limit:200}),t={};for(const s of r.samples||[]){const d=ld(s.endDate),o=s.sourceId||s.sourceName||'x',ac=(s.stages||[]).filter(g=>g.stage=='awake').reduce((z,g)=>z+g.durationMinutes,0);if(!new_[d])continue;t[d]??={};t[d][o]=(t[d][o]||0)+Math.max(0,s.value-ac)}for(const d in t)new_[d].sono=Math.round(Math.min(20,Math.max(...Object.values(t[d]))/60)*10)/10});
  if(ok('workouts'))await tr(async()=>{const r=await N.Health.queryWorkouts({startDate:ini,endDate:fim,limit:100});for(const x of r.workouts||[]){const d=ld(x.startDate);if(new_[d])new_[d].treino=(new_[d].treino||0)+x.duration/60}});
  for(const[t,k,a,b]of[['weight','kg',35,350],['bodyFat','gord',3,70]])if(ok(t))await tr(async()=>{const r=await N.Health.readSamples({dataType:t,startDate:new Date(Date.now()-29*864e5).toISOString(),endDate:fim,limit:60,ascending:true});for(const x of r.samples||[])if(okn(x.value,a,b))(w[ld(x.startDate)]??={})[k]=Math.round(x.value*10)/10});
- for(const d of ds){const o=day(d),v=new_[d],m={...o};if(v.passos>(o.passos||0))m.passos=Math.min(1e5,v.passos);if(v.treino&&Math.round(v.treino)>(o.treino||0))m.treino=Math.min(900,Math.round(v.treino));if(v.sono)m.sono=v.sono;if(JSON.stringify(m)!=JSON.stringify(o)&&(m.passos||m.sono||m.treino)){save('dia-'+d,m);n++}}
+ for(const d of ds){const o=day(d),v=new_[d],m={...o};if(v.passos>0){const h=Math.min(1e5,v.passos);if(o.pr==null){m.passos=Math.max(h,o.passos||0);m.aj=m.passos-h}else if(h>=o.pr)m.passos=Math.max(0,h+(o.aj||0));if(o.pr==null||h>=o.pr)m.pr=h}if(v.treino&&Math.round(v.treino)>(o.treino||0))m.treino=Math.min(900,Math.round(v.treino));if(v.sono)m.sono=v.sono;if(JSON.stringify(m)!=JSON.stringify(o)&&(m.passos||m.sono||m.treino)){save('dia-'+d,m);n++}}
  for(const d in w){const k='peso-'+d,o=S[k];if(o&&!o.hc){if(w[d].gord&&!o.gord){save(k,{...o,gord:w[d].gord});n++}continue}if(!w[d].kg)continue;const m={...o,...w[d],hc:1};if(JSON.stringify(m)!=JSON.stringify(o)){save(k,m);n++}}
  if(pedir)say(erros?'Parte dos dados do relógio não pôde ser lida. Tente de novo mais tarde.':n?'Dados do relógio atualizados.':'Tudo em dia com o relógio.')
  }catch{if(pedir)say('Não consegui falar com o Health Connect. Tente de novo.')}finally{hcRun=0}
@@ -32,3 +32,13 @@ document.addEventListener('submit',async e=>{if(e.target.id!='fl')return;const v
 N?.App.addListener('backButton',()=>{if(sh)shut();else if(tab!='hoje'&&S.perfil)go('hoje');else N.App.exitApp()});
 N?.App.addListener('resume',()=>{if(hcOn()&&S.perfil)relogio()});
 setTimeout(()=>{if(hcOn()&&S.perfil)relogio();if(S.lemb)agenda().catch(()=>{})},1500);
+
+// Produto embalado: consulta o Open Food Facts pelo código de barras
+async function produto(){if(!N||ai.busy)return;let c;try{c=(await N.Leitor.scanBarcode({hint:17,scanInstructions:'Aponte para o código de barras',scanButton:false,scanText:' ',cameraDirection:1,scanOrientation:1})).ScanResult}catch{return}
+ c=String(c||'').trim();if(!/^\d{8,14}$/.test(c)){ai.err='Esse código não é de um produto. Tente o código de barras com números.';return sheet()}
+ ai={busy:1};sheet();try{const r=await N.Http.get({url:`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=product_name,product_name_pt,brands,nutriments`,headers:{'User-Agent':'MeuPrato/1.0 (https://github.com/donips213/meu-prato)'},connectTimeout:12000,readTimeout:12000}),d=typeof r.data=='string'?JSON.parse(r.data):r.data,p=d?.product,u=p?.nutriments||{},q=k=>{const v=num(u[k+'_100g']);return okn(v,0,1000)?v:0};
+  const kc=num(u['energy-kcal_100g'])||num(u.energy_100g)/4.184,n=String(p?.product_name_pt||p?.product_name||'').slice(0,70);
+  if(!p||r.status==404)ai={err:'Produto não encontrado. Use "Digitar calorias" com os dados do rótulo.'};else if(!n||!okn(kc,0,950))ai={err:'O produto existe, mas sem calorias confiáveis. Use os dados do rótulo.'};
+  else{ai={al:[n+(p.brands?' ('+String(p.brands).split(',')[0].slice(0,30)+')':''),Math.round(kc),q('proteins'),q('carbohydrates'),q('fat'),'Open Food Facts, confira no rótulo']};clr('ag')}
+ }catch{ai={err:'Não consegui consultar agora. Confira a internet.'}}if(sh)sheet()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-a=cod]'))produto()});

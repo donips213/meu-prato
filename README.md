@@ -17,3 +17,8 @@ Abra **Releases**, baixe `meu-prato.apk` no celular e permita a instalação.
 O arquivo `android/app/teste.keystore` é uma chave de teste, com senha pública. Serve para instalar atualizações por cima da versão anterior. Para a Play Store, crie outra e não a envie para o repositório.
 
 Nenhum dado pessoal fica neste repositório.
+
+## Fontes de alimentos
+
+- Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição revisada e ampliada, NEPA/UNICAMP, 2011. Formato digital a partir de [marcelosanto/tabela_taco](https://github.com/marcelosanto/tabela_taco) (MIT).
+- Produtos por código de barras: [Open Food Facts](https://world.openfoodfacts.org), sob a licença ODbL.
