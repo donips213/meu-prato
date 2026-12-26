@@ -10,7 +10,7 @@ Abra **Releases**, baixe `meu-prato.apk` no celular e permita a instalação.
 
 - `src/app.html`: a página do app, igual à versão web.
 - `src/shim.js`: guarda os dados no celular.
-- `src/nativo.js`: Galaxy Watch (Health Connect), lembretes e botão voltar.
+- `src/nativo.js`: relógio (Health Connect), lembretes e botão voltar.
 - `build.py`: junta tudo em `www/`.
 - `.github/workflows/apk.yml`: gera o APK a cada envio para `main`.
 
