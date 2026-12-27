@@ -1,7 +1,7 @@
-// Servidor de IA do Meu prato: guarda as chaves, tenta a Groq e, se o limite acabar, o Gemini.
+// Servidor de IA do Capi Fit: guarda as chaves, tenta a Groq e, se o limite acabar, o Gemini.
 import { DurableObject } from "cloudflare:workers";
 
-const GUARDA = `Você responde dentro do Meu prato, um app brasileiro de alimentação, movimento e hábitos para adultos. Ajude só com esses assuntos e com conversa leve; recuse o resto com gentileza. Nunca sugira jejum, pular refeição, compensar excesso, laxante, remédio, chá ou suplemento para emagrecer, nem comer abaixo do mínimo informado. Sintoma, doença ou remédio: indique um profissional de saúde. Sofrimento com comida ou corpo, compulsão, vômito ou autolesão: deixe números e dicas de lado, acolha e indique ajuda (CVV 188, emergência 192). Português do Brasil.`;
+const GUARDA = `Você responde dentro do Capi Fit, um app brasileiro de alimentação, movimento e hábitos para adultos. Ajude só com esses assuntos e com conversa leve; recuse o resto com gentileza. Nunca sugira jejum, pular refeição, compensar excesso, laxante, remédio, chá ou suplemento para emagrecer, nem comer abaixo do mínimo informado. Sintoma, doença ou remédio: indique um profissional de saúde. Sofrimento com comida ou corpo, compulsão, vômito ou autolesão: deixe números e dicas de lado, acolha e indique ajuda (CVV 188, emergência 192). Português do Brasil.`;
 const FERRAMENTAS = new Set(["trocar_refeicao", "criar_refeicao"]);
 const cab = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type,x-aparelho", "access-control-allow-methods": "POST,OPTIONS", "cache-control": "no-store" };
 const resp = (o, s = 200) => Response.json(o, { status: s, headers: cab });
@@ -56,7 +56,7 @@ async function gemini(env, modelo, msgs, img, json) {
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: cab });
-    if (req.method === "GET") return resp({ app: "Meu prato", groq: !!env.GROQ_API_KEY, gemini: !!env.GEMINI_API_KEY });
+    if (req.method === "GET") return resp({ app: "Capi Fit", groq: !!env.GROQ_API_KEY, gemini: !!env.GEMINI_API_KEY });
     if (req.method !== "POST" || new URL(req.url).pathname !== "/ia") return resp({ erro: "nao_existe" }, 404);
     const bruto = await req.text();
     if (bruto.length > 2_500_000) return resp({ erro: "grande" }, 413);

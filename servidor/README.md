@@ -1,4 +1,4 @@
-# Servidor de IA do Meu prato
+# Servidor de IA do Capi Fit
 
 Guarda as chaves fora do app. Tenta a Groq e, se o limite do dia acabar, usa o Gemini.
 

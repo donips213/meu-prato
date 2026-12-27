@@ -1,4 +1,4 @@
-# Meu prato
+# Capi Fit
 
 App Android de alimentação, movimento e jornada pela Estrada Real, feito com Capacitor.
 
