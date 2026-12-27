@@ -22,9 +22,9 @@ public class WidgetPlugin extends Plugin {
         try {
             Context c = getContext();
             JSArray imgs = call.getArray("imgs", new JSArray());
-            for (int i = 0; i < imgs.length() && i < 6; i++) {
+            for (int i = 0; i < imgs.length() && i < 16; i++) {
                 byte[] b = Base64.decode(imgs.getString(i), Base64.DEFAULT);
-                try (FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), "capi" + i + ".png"))) {
+                try (FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), "humor" + i + ".png"))) {
                     o.write(b);
                 }
             }

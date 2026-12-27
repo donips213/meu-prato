@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.widget.RemoteViews;
 import java.io.File;
 import org.json.JSONArray;
@@ -17,6 +18,7 @@ import org.json.JSONObject;
 public class CapiWidget extends AppWidgetProvider {
 
     private static final int[] BARRAS = { R.id.w_b0, R.id.w_b1, R.id.w_b2, R.id.w_b3 };
+    private static final int[] QUADROS = { R.id.w_img0, R.id.w_img1 };
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -44,12 +46,22 @@ public class CapiWidget extends AppWidgetProvider {
                 if (atual == null || o.getLong("t") <= System.currentTimeMillis()) atual = o;
             }
             if (atual != null) {
-                v.setTextViewText(R.id.w_nome, atual.getString("nome"));
+                boolean claro = atual.optInt("w") == 1;
+                int texto = claro ? Color.WHITE : Color.rgb(18, 40, 27);
+                v.setInt(R.id.w_fundo, "setColorFilter", Color.parseColor(atual.getString("c")));
+                v.setTextViewText(R.id.w_n, String.valueOf(atual.getInt("n")));
+                v.setTextColor(R.id.w_n, texto);
+                v.setInt(R.id.w_fogo, "setImageAlpha", atual.optInt("hoje") == 1 ? 255 : 110);
                 v.setTextViewText(R.id.w_est, atual.getString("est"));
+                v.setTextColor(R.id.w_est, texto);
                 JSONArray b = atual.getJSONArray("b");
                 for (int k = 0; k < BARRAS.length; k++) v.setProgressBar(BARRAS[k], 100, b.getInt(k), false);
-                Bitmap img = BitmapFactory.decodeFile(new File(c.getFilesDir(), "capi" + atual.getInt("i") + ".png").getPath());
-                if (img != null) v.setImageViewBitmap(R.id.w_img, img);
+                for (int k = 0; k < QUADROS.length; k++) {
+                    File f = new File(c.getFilesDir(), "humor" + (atual.getInt("i") + k) + ".png");
+                    Bitmap img = BitmapFactory.decodeFile(f.getPath());
+                    if (img != null) v.setImageViewBitmap(QUADROS[k], img);
+                    v.setContentDescription(QUADROS[k], atual.getString("nome"));
+                }
             }
         } catch (Exception e) {
             v.setTextViewText(R.id.w_est, c.getString(R.string.widget_abrir));
