@@ -1,6 +1,6 @@
 // Substitui, no celular, os recursos que o app usa dentro do Claude.
 (()=>{const P=window.capacitorExports?.registerPlugin,K='mp:',cbs=[];
-window.NATIVO=P?{Health:P('Health'),Notif:P('LocalNotifications'),App:P('App'),Voz:P('TextToSpeech'),Leitor:P('CapacitorBarcodeScanner'),Http:P('CapacitorHttp'),Arq:P('Filesystem')}:null;
+window.NATIVO=P?{Health:P('Health'),Notif:P('LocalNotifications'),App:P('App'),Voz:P('TextToSpeech'),Leitor:P('CapacitorBarcodeScanner'),Http:P('CapacitorHttp'),Arq:P('Filesystem'),Comp:P('Share'),compartilha:async u=>{const f=await NATIVO.Arq.writeFile({path:'meu-mes.jpg',data:u.split(',')[1],directory:'CACHE'});await NATIVO.Comp.share({title:'Meu mês',files:[f.uri]})}}:null;
 const all=()=>Object.keys(localStorage).filter(k=>k.startsWith(K)).map(k=>({id:k.slice(K.length),data:()=>JSON.parse(localStorage.getItem(k))}));
 const fire=()=>cbs.forEach(f=>f({metadata:{fromCache:false},docs:all()}));
 const db={doc:p=>{const k=K+p.split('/').pop();return{set:async v=>{localStorage.setItem(k,JSON.stringify(v));fire()},delete:async()=>{localStorage.removeItem(k);fire()}}},collection:()=>({onSnapshot:f=>{cbs.push(f);setTimeout(()=>f({metadata:{fromCache:false},docs:all()}),0)}})};
