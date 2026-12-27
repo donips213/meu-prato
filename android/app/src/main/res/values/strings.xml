@@ -4,4 +4,7 @@
     <string name="title_activity_main">Meu prato</string>
     <string name="package_name">br.com.meuprato.app</string>
     <string name="custom_url_scheme">br.com.meuprato.app</string>
+    <string name="widget_nome">Capi</string>
+    <string name="widget_abrir">Abra o app para me ver</string>
+    <string name="widget_descricao">Sua capivara e como ela está hoje</string>
 </resources>

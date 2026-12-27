@@ -31,4 +31,4 @@ jobs:
       - name: Publicar para baixar
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v1.6.${{ github.run_number }}" meu-prato.apk --target "$GITHUB_SHA" --title "Meu prato 1.6.${{ github.run_number }}" --notes "Baixe o arquivo meu-prato.apk e abra no celular."
+        run: gh release create "v1.7.${{ github.run_number }}" meu-prato.apk --target "$GITHUB_SHA" --title "Meu prato 1.7.${{ github.run_number }}" --notes "Baixe o arquivo meu-prato.apk e abra no celular."
