@@ -1,0 +1,14 @@
+{
+  "name": "meu-prato-ia",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": {
+    "bindings": {
+      "GROQ_API_KEY": { "description": "Chave da [Groq](https://console.groq.com/keys). Começa com gsk_." },
+      "GEMINI_API_KEY": { "description": "Chave do [Gemini](https://aistudio.google.com/apikey)." },
+      "CONTA": { "description": "Conta os pedidos do dia. Não guarda conversas." }
+    }
+  }
+}

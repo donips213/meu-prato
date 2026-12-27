@@ -1,0 +1,8 @@
+{
+  "name": "meu-prato-ia",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "durable_objects": { "bindings": [{ "name": "CONTA", "class_name": "Conta" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Conta"] }],
+  "observability": { "enabled": true }
+}

@@ -9,4 +9,4 @@ const tx=async(m,f)=>{const d=await idb();return new Promise((r,j)=>{const t=d.t
 window.FT=id=>F[id]||'';
 const assets=async()=>{const ks=await tx('readonly',s=>s.getAllKeys()),vs=await tx('readonly',s=>s.getAll());ks.forEach((k,i)=>F[k]=URL.createObjectURL(vs[i]));return{upload:async b=>{const id=Date.now().toString(36);await tx('readwrite',s=>s.put(b,id));F[id]=URL.createObjectURL(b);return{id}},delete:async id=>{await tx('readwrite',s=>s.delete(id));delete F[id]}}};
 const tts=()=>window.NATIVO&&{speak:t=>NATIVO.Voz.speak({text:t,lang:'pt-BR',rate:1}),stop:()=>NATIVO.Voz.stop().catch(()=>{})};
-window.claude={use:async n=>n=='db'?db:n=='user'?{id:async()=>'local'}:n=='assets'?assets():n=='tts'?tts():null}})();
+window.claude={use:async n=>n=='db'?db:n=='user'?{id:async()=>'local'}:n=='assets'?assets():n=='tts'?tts():n=='sample'?window.IANAT||null:null}})();

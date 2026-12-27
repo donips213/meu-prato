@@ -65,3 +65,25 @@ let wt=0;window.NAT13=()=>{clearTimeout(wt);wt=setTimeout(()=>{widget().catch(()
 MAIS.push(['wid','Widget na tela inicial','O mascote cobra e comemora']);GR[0][1]+=' wid';
 X.wid=()=>{const x=humor(),q=seq().n;return T0('Widget na tela inicial')+`<p style="clear:both">${bn()} muda de humor ao longo do dia. Se você some, fica impaciente e começa a cobrar. Quando você registra, bebe água e se mexe, comemora.</p><h3>Agora</h3>${wCard(x.m,x)}<button class="p full" style="margin:12px 0" data-a="wfix">Colocar na tela inicial</button><h3>Se o dia passar em branco</h3><div style="display:grid;gap:10px">${['tedio','bravo','choro'].map(m=>wCard(m,{n:q,hoje:0,t:HUM[m].t[0]})).join('')}</div><p class="mut">Se nada acontecer ao tocar no botão, segure o dedo na tela inicial, toque em Widgets e procure Meu prato. O Android atualiza a cada meia hora, mais ou menos.</p>`};
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-a=wfix]'))return;try{await widget();const r=await N.Wid.fixar();if(!r.ok)say('Seu celular não permite colocar por aqui. Use o menu de widgets.')}catch{say('Não consegui agora. Use o menu de widgets.')}});
+
+// ——— IA no celular: fala com o servidor do app, que guarda as chaves
+{const U=String(window.SERVIDOR_IA||'').replace(/\/+$/,'');
+if(/^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(U)){
+const apar=()=>{let a=localStorage.getItem('ia-aparelho');if(!a){a=crypto.randomUUID();localStorage.setItem('ia-aparelho',a)}return a},falha=m=>Object.assign(new Error(m),{msg:m}),
+ ERR={limite_pessoa:'Você chegou ao limite de perguntas de hoje. Amanhã libera de novo.',limite_dia:'O limite gratuito da IA acabou por agora. Tente mais tarde.',grande:'A imagem é grande demais. Tente outra.'},
+ AVISO='As respostas usam inteligência artificial. Para responder, o app envia sua mensagem, a foto que você escolher e os registros do app (como refeições, meta, peso e sono) para a Groq. Se o limite da Groq acabar, só a sua mensagem ou a foto do prato vai para o Google, que pode usá-la para melhorar os produtos dele. Não escreva dados pessoais. Pode continuar?',
+ b64=b=>new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.onerror=j;f.readAsDataURL(b)});
+const pede=async(msgs,o={},json)=>{if(!S.ia?.ok){if(!confirm(AVISO))throw falha('Tudo bem, nada foi enviado. Sem a IA, o resto do app funciona igual.');save('ia',{ok:iso()})}
+ const l=typeof msgs=='string'?[{role:'user',content:msgs}]:msgs,img=o.images?.[0]?await b64(o.images[0]):undefined;let r,x;
+ try{r=await fetch(U+'/ia',{method:'POST',headers:{'content-type':'application/json','x-aparelho':apar()},signal:o.signal,body:JSON.stringify({msgs:l,pub:o.pub,img,json:!!json,tools:o.tools?.map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.inputSchema}}))})});x=await r.json()}catch(e){if(o.signal?.aborted)throw e;throw falha('Sem conexão com a IA. Confira a internet e tente de novo.')}
+ if(!r.ok)throw falha(ERR[x?.erro]||'A IA não respondeu agora. Tente de novo.');
+ const feito=[];for(const c of x.chamadas||[]){const t=o.tools?.find(z=>z.name==c.nome);if(!t)continue;try{await t.execute(c.args);feito.push(`Pronto! ${SL[c.args.refeicao]} de ${['domingo','segunda','terça','quarta','quinta','sexta','sábado'][c.args.dia]} agora é ${c.args.nome}.`)}catch{feito.push('Não consegui fazer essa troca. Tente pedir de outro jeito.')}}
+ return[x.texto,...feito].filter(Boolean).join('\n')};
+const nat=async(m,o)=>({text:await pede(m,o)});nat.nat=1;nat.limits=async()=>({images:true});
+nat.json=async(m,o)=>{const t=await pede(m,o,1),i=t.indexOf('{'),f=t.lastIndexOf('}');return JSON.parse(t.slice(i,f+1))};window.IANAT=nat;
+// só para adultos, e com a opção de desligar
+const dpI=depois;depois=o=>{dpI(o);const q=S.perfil&&S.perfil.idade>=18&&!plan()?.stop&&!S.ia?.off?nat:null;if(q!==AI){AI=q;pics=!!q;draw()}};
+X.ia=()=>T0('Inteligência artificial')+`<div style="clear:both"><p>Responde na conversa com ${bn()}, calcula pratos por texto ou foto, sugere refeições, faz o balanço da semana e lê prints do relógio.</p><label class="ck"><input type="checkbox" id="iaon"${S.ia?.off?'':' checked'}>Usar inteligência artificial</label><h3>O que é enviado</h3><ul><li>Para a Groq: sua mensagem, a imagem escolhida e os registros do app.</li><li>Para o Google, só quando o limite da Groq acaba: a mensagem, a descrição ou a foto do prato. Ele pode usar isso para melhorar os produtos dele.</li><li>Prints de saúde, balanço e registros nunca vão para o Google.</li></ul><p class="mut">Há um limite de 20 pedidos por dia. Só para maiores de 18 anos. As respostas podem errar e não substituem profissional de saúde.</p></div>`;
+document.addEventListener('change',e=>{if(e.target.id=='iaon'){save('ia',{...S.ia,off:e.target.checked?0:1});clr('iaon');draw()}});
+MAIS.push(['ia','Inteligência artificial','O que é enviado e como desligar']);
+}}
