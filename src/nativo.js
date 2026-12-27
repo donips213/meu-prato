@@ -1,7 +1,7 @@
 // Relógio (Health Connect), lembretes e botão voltar
 const N=window.NATIVO,LER=['steps','sleep','weight','bodyFat','workouts','basalCalories'],hcOn=()=>localStorage.getItem('hc')=='1';
 const meia=d=>{const x=pd(d);return x.toISOString()},ld=s=>iso(new Date(s));
-async function relogio(pedir){if(!N||hcRun)return;hcRun=1;let n=0,erros=0;try{
+async function relogio(pedir){if(!N||hcRun)return;if(UP){if(pedir)say('O relógio fica ligado ao primeiro usuário deste celular, para não misturar os dados.');return}hcRun=1;let n=0,erros=0;try{
  const a=await N.Health.isAvailable();if(!a.available){if(pedir){say('Instale ou atualize o Health Connect e tente de novo.');N.Health.openHealthConnectSettings().catch(()=>{})}return}
  const au=pedir?await N.Health.requestAuthorization({read:LER}):await N.Health.checkAuthorization({read:LER}),ok=t=>(au.readAuthorized||[]).includes(t);
  if(!LER.some(ok)){if(pedir)say('Nenhuma permissão liberada. Você pode mudar isso no Health Connect.');return}
@@ -45,7 +45,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-a=cod]'))produt
 
 // Cópia automática semanal em Documentos/Meu prato
 const BKC=()=>({on:true,...JSON.parse(localStorage.getItem('bkcfg')||'{}')}),setBK=o=>localStorage.setItem('bkcfg',JSON.stringify({...BKC(),...o}));
-async function copiaArq(forca){if(!N||!S.perfil)return false;const c=BKC();if(!forca&&(!c.on||(c.d&&shift(c.d,7)>iso())))return false;
+async function copiaArq(forca){if(!N||!S.perfil||UP&&!forca)return false;const c=BKC();if(!forca&&(!c.on||(c.d&&shift(c.d,7)>iso())))return false;
  const h=new Date(),nome=`meu-prato-${iso()}-${String(h.getHours()).padStart(2,'0')}${String(h.getMinutes()).padStart(2,'0')}.json`,D={directory:'DOCUMENTS'};
  await N.Arq.writeFile({path:'Meu prato/'+nome,data:copia(),encoding:'utf8',recursive:true,...D});const l=[...(c.l||[]).filter(x=>x!=nome),nome];
  while(l.length>4){const v=l.shift();await N.Arq.deleteFile({path:'Meu prato/'+v,...D}).catch(()=>{})}setBK({d:iso(),l});return true}
