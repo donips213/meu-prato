@@ -9,7 +9,7 @@ r('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree
 r('width=device-width,initial-scale=1','width=device-width,initial-scale=1,viewport-fit=cover')
 r('<main id="app">','<style>.top{padding-top:calc(24px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}nav{bottom:calc(10px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))!important}body{padding-bottom:calc(110px + var(--safe-area-inset-bottom,0px))!important}#msg{bottom:calc(104px + var(--safe-area-inset-bottom,0px))!important}dialog{padding-bottom:calc(28px + var(--safe-area-inset-bottom,0px))!important}</style><main id="app">')
 r('/_blob/${encodeURIComponent(f.id)}','${FT(f.id)}')
-r('Importar do relógio</button></div>`:""}','Importar do relógio</button></div>`:`<button class="full" style="margin-top:10px" data-a="sh" data-t="relogio">Relógio e saúde</button>`}')
+r("const NTB='';","const NTB='<button data-a=\"sh\" data-t=\"relogio\">Relógio e saúde</button>';")
 r('Seus dados ficam na sua conta.','Seus dados ficam neste celular.')
 r('Só você vê, enquanto não compartilhar o app. Se um dia compartilhar, apague as fotos antes.','As fotos ficam só neste celular.')
 r('A história precisa do Claude, que não está disponível agora. O mapa e os chefões continuam funcionando.','A história escrita pelo Claude ainda não está na versão Android. O mapa e os chefões funcionam normalmente.')
