@@ -67,7 +67,7 @@ async function wPng(c){const im=await svgImg(wSvg(c,0).replace('<svg ','<svg wid
 async function widget(){if(!N?.Wid||DM||!S.perfil||plan()?.stop)return;const vez=++wVez,h=iso(),em=(n,hh)=>{const w=pd(shift(h,n));w.setHours(hh,0,0,0);return+w},u=wFez(),ts=new Set([Date.now()]);if(u.t&&u.t+72e5>Date.now())ts.add(u.t+72e5+1e3);for(const n of[0,1,2,3])for(const hh of[0,5,7,10,12,14,15,16,17,18,19,22])if(em(n,hh)>Date.now())ts.add(em(n,hh));ts.add(em(5,9));
  await Promise.all([600,700,800,900].map(w=>document.fonts.load(`${w} 40px Figtree`))).catch(()=>{});
  const tem=new Set((await N.Wid.tem()).nomes||[]),q=[];
- for(const t of[...ts].sort((a,b)=>a-b)){const cs=noTempo(t,()=>{const k=wQual(u);return[WC[k](0),WC[k](1)]}),f=[];
+ for(const t of[...ts].sort((a,b)=>a-b)){const cs=noTempo(t,()=>{const k=wQual(u);return[WC[k](0)]}),f=[];
   for(const c of cs){const nome='wg_'+wHash(JSON.stringify(c))+'.png';f.push(nome);if(!tem.has(nome)){const img=await wPng(c);if(vez!=wVez)return;await N.Wid.guardar({nome,img});tem.add(nome);await new Promise(r=>setTimeout(r,30))}}
   if(vez!=wVez)return;if(q.at(-1)?.f[0]==f[0])continue;q.push({t,f,nome:nmB(),ir:cs[0].ir});if(q.length==1)await N.Wid.salvar({quadros:q,limpa:false})}
  await N.Wid.salvar({quadros:q,limpa:true})}

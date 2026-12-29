@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_tudo" android:layout_width="match_parent" android:layout_height="match_parent">
-    <ViewFlipper android:id="@+id/w_troca" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="800">
-        <ImageView android:id="@+id/w_img0" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/widget_descricao" android:scaleType="fitCenter" />
-        <ImageView android:id="@+id/w_img1" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/widget_descricao" android:scaleType="fitCenter" />
-    </ViewFlipper>
+    <ImageView android:id="@+id/w_img" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/widget_descricao" android:scaleType="fitCenter" />
     <TextView android:id="@+id/w_vazio" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_fundo" android:gravity="center" android:padding="16dp" android:text="@string/widget_abrir" android:textColor="#12281B" android:textSize="16sp" android:textStyle="bold" />
 </FrameLayout>

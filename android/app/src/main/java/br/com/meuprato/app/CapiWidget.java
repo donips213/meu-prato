@@ -18,8 +18,6 @@ import org.json.JSONObject;
 /** Mostra a cena que vale agora. As próximas já vêm desenhadas pelo app. */
 public class CapiWidget extends AppWidgetProvider {
 
-    private static final int[] QUADROS = { R.id.w_img0, R.id.w_img1 };
-
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         desenha(c, m, ids);
@@ -42,14 +40,12 @@ public class CapiWidget extends AppWidgetProvider {
                 if (atual == null || o.getLong("t") <= System.currentTimeMillis()) atual = o;
             }
             if (atual != null) {
-                JSONArray f = atual.getJSONArray("f");
-                boolean tem = false;
-                for (int k = 0; k < QUADROS.length; k++) {
-                    Bitmap img = BitmapFactory.decodeFile(new File(c.getFilesDir(), new File(f.getString(k)).getName()).getPath());
-                    if (img == null) continue;
-                    tem = true;
-                    v.setImageViewBitmap(QUADROS[k], img);
-                    v.setContentDescription(QUADROS[k], atual.getString("nome"));
+                String nome = atual.getJSONArray("f").getString(0);
+                Bitmap img = BitmapFactory.decodeFile(new File(c.getFilesDir(), new File(nome).getName()).getPath());
+                boolean tem = img != null;
+                if (tem) {
+                    v.setImageViewBitmap(R.id.w_img, img);
+                    v.setContentDescription(R.id.w_img, atual.getString("nome"));
                 }
                 v.setViewVisibility(R.id.w_vazio, tem ? View.GONE : View.VISIBLE);
                 registrar = "add".equals(atual.optString("ir"));
