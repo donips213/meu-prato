@@ -340,7 +340,7 @@ document.addEventListener('change',async e=>{const t=e.target,f=t.files?.[0];
 document.addEventListener('submit',e=>{const v=i=>document.getElementById(i)?.value,n=i=>num(v(i));
  if(e.target.id=='fq')chat(v('qt'));
  if(e.target.id=='fw'){const d=v('wd'),o=day(d),R2=[['wp',0,1e5],['wt',0,900],['ws',0,20],['wk',35,350],['wg',3,70],['wm',8,80],['wa',15,110],['wb',700,4000]];const bad=R2.find(([i,a,b])=>v(i)&&!okn(n(i),a,b));if(bad||!d){ai.err='Confira os valores.';return sheet()}
-  if(v('wp'))o.passos=Math.round(n('wp'));if(v('wt'))o.treino=Math.round(n('wt'));if(v('ws'))o.sono=n('ws');if(v('wp')||v('wt')||v('ws'))save('dia-'+d,o);
+  if(v('wp'))Object.assign(o,digP(o,Math.round(n('wp'))));if(v('wt'))o.treino=Math.round(n('wt'));if(v('ws'))o.sono=n('ws');if(v('wp')||v('wt')||v('ws'))save('dia-'+d,o);
   const k='peso-'+d;const bx={};[['wg','gord'],['wm','musc'],['wa','agc'],['wb','tmb']].forEach(([i,c])=>{if(v(i))bx[c]=n(i)});if(v('wk')||Object.keys(bx).length)save(k,{kg:plan().kg,...S[k],...(v('wk')?{kg:n('wk')}:{}),...bx});clr('wm','wa','wb','wp','wt','ws','wk','wg','wd');shut();say('Dados do relógio salvos.');draw()}});
 const PE=[['Manhã',5,11],['Almoço',11,15],['Tarde',15,19],['Noite',19,29]],hr=()=>{const h=new Date().getHours();return h<5?h+24:h},per=(h=hr())=>PE.findIndex(p=>h>=p[1]&&h<p[2]);
 const MO=[['Fome de verdade','Então coma, sem culpa. Fome é sinal, não falha.'],['Estresse','Respire: puxe o ar em 4 tempos e solte em 6, por 2 minutos. Depois veja se a vontade é de comida ou de pausa.'],['Tédio','Troque de ambiente por 10 minutos: uma volta, um banho ou uma música. Se ainda quiser comer, coma sentado e sem tela.'],['Sono ou cansaço','O corpo pede energia quando dorme pouco. Se der, descanse. Se faz tempo que comeu, faça o lanche.'],['Festa ou companhia','Escolha o que você mais gosta, sirva uma porção e aproveite. Um dia não muda o resultado.'],['Vontade de um doce','Separe uma porção pequena do doce que você quer mesmo e coma devagar. Proibir costuma aumentar a vontade.']];
@@ -517,7 +517,7 @@ document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.targe
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.n,x=+b.dataset.x;
  if(a=='gj')go('jornada');if(a=='goc')go('compras');
 });
-document.addEventListener('submit',e=>{if(e.target.id!='fs')return;const k=Math.round(num(String(document.getElementById('sp').value).replace(/\.(?=\d{3}\b)/g,'')));if(!okn(k,0,1e5))return say('Confira os passos.');clr('sp');const m=setP(k);shut();draw();say(m||'Passos salvos.')});
+document.addEventListener('submit',e=>{if(e.target.id!='fs')return;const k=Math.round(num(String(document.getElementById('sp').value).replace(/\.(?=\d{3}\b)/g,'')));if(!okn(k,0,1e5))return say('Confira os passos.');clr('sp');const m=setP(k,1);shut();draw();say(m||'Passos salvos.')});
 const BK=/^(perfil|menu|minhas|compras|gastos|chat|balanco|radar|flex|bicho|jornada|sem|capit|casa|papo|turma|jogos|cria|conta|redes|guia|precos|metas|tela|fav|lemb|hist-\d+|dia-\d{4}-\d\d-\d\d|peso-\d{4}-\d\d-\d\d|fita-\d{4}-\d\d-\d\d)$/;
 const copia=()=>JSON.stringify({app:'meu-prato',v:1,em:iso(),dados:Object.fromEntries(Object.entries(DM?REAL:S).filter(([k])=>BK.test(k)))});
 MAIS.push(['backup','Levar meus dados','Copiar ou restaurar em outro lugar']);
@@ -1979,8 +1979,12 @@ document.addEventListener('input',e=>{const i=e.target.id;if(i=='bq'&&$('#br'))$
 // passos
 const km=p=>n1((p||0)*.0007);
 const btP=()=>`<div class="bp">${[-1000,-500,500,1000].map(n=>`<button type="button" data-a="ps" data-n="${n}" aria-label="${n<0?'Tirar':'Somar'} ${n0(Math.abs(n))} passos"${n<0&&!day().passos?' disabled':''}>${n<0?'−':'+'}${n0(Math.abs(n))}</button>`).join('')}</div>`;
-const cardP=()=>{const p=day().passos||0;return`<div class="card"><div class="row"><div><small>Passos dados</small><h3 class="np">${n0(p)}</h3><small>de ${n0(MT().passos)}, ${km(p)} km</small></div><button data-a="sh" data-t="passos">Digitar</button></div>${bar(p,MT().passos)}${btP()}</div>`};
-function setP(n){const o=day(),p=Math.max(0,Math.min(1e5,n)),a=jor()?.i,x={...o,passos:p};if(o.pr!=null)x.aj=p-o.pr;save('dia-'+dt,x);return''}
+const cardP=()=>{const p=day().passos||0;return`<div class="card"><div class="row"><div><small>Passos dados</small><h3 class="np">${n0(p)}</h3><small>de ${n0(MT().passos)}, ${km(p)} km</small>${fonP(day())}</div><button data-a="sh" data-t="passos">Digitar</button></div>${bar(p,MT().passos)}${btP()}</div>`};
+// digitado é o total do dia; os botões somam por cima do relógio
+const digP=(o,p)=>{const x={...o,passos:p,mn:p};if(o.pr!=null)x.aj=Math.min(0,p-o.pr);return x};
+function setP(n,total){const o=day(),p=Math.max(0,Math.min(1e5,n));let x;if(total)x=digP(o,p);else{const f=p-(o.passos||0);x={...o,passos:p};if(o.pr!=null)x.aj=(o.aj||0)+f;if(o.mn!=null)x.mn=Math.max(0,o.mn+f)}save('dia-'+dt,x);return''}
+const APS={'com.xiaomi.wearable':'Mi Fitness','com.mi.health':'Mi Fitness','com.xiaomi.hm.health':'Zepp Life','com.huami.watch.hmwatchmanager':'Zepp','com.sec.android.app.shealth':'Samsung Health','com.google.android.apps.fitness':'Google Fit','com.garmin.android.apps.connectmobile':'Garmin Connect','com.fitbit.FitbitMobile':'Fitbit','com.huawei.health':'Huawei Saúde',android:'Contador do celular','com.google.android.healthconnect.controller':'Contador do celular'},apN=k=>APS[k]||k,
+ fonP=o=>o.pf&&o.pr!=null?`<br><small>${n0(o.pr)} de ${esc(apN(o.pf))}${o.aj?`, ${o.aj>0?'mais':'menos'} ${n0(Math.abs(o.aj))} à mão`:o.passos>o.pr?', e você digitou um total maior':''}</small>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.n;
  if(a=='ali'){ai={al:ALI[b.dataset.x]};clr('ag');{const q=med(ai.al[0])[0]?.[1];if(q)dr.ag=String(q)}sheet();$('#dg').scrollTop=0}
  if(a=='alx'){ai={};sheet()}
