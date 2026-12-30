@@ -1967,8 +1967,98 @@ Arroz de leite|142|3|22.6|4.2|.3|1.5|1.1|3|392|66|39|1
 Arroz com mandioca|130|1.6|28.9|.8|1.6||.2||1|57|11|.1
 Arroz com ovo|179|8.1|14.5|9.4|.8|.7|2.4|230|68|76|29|.7
 Palma|42|1.4|3.3|3.1|2|1.3|.5||20|195|164|.5`.split('\n').map(l=>{const a=l.split('|'),nu={};'fib acu sat col sod pot cal fer'.split(' ').forEach((k,i)=>{if(a[5+i]!=='')nu[k]=+a[5+i]});return[a[0],+a[1],+a[2],+a[3],+a[4],'IBGE',nu]});
-const ALI=[...TACO.map(x=>[...x,'TACO']),...EXTRA.map(x=>[...x,'Valor aproximado']),...IBGE],nm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),IDX=ALI.map(x=>nm(x[0]).replace(/mozarela|mussarela/g,'mucarela').split(/[^a-z0-9]+/).filter(Boolean));
-const COMUM=/^(Arroz, (tipo 1|integral), cozido|Feijão, (carioca|preto), cozido|Leite, de vaca, (integral|desnatado), líquido|Pão, trigo, (francês|forma, integral)|Ovo, de galinha, inteiro, (cozido|frito)|Café, infusão|Banana, (prata|nanica), crua|Maçã, Fuji|Mamão, (Formosa|Papaia), cru|Laranja, pêra, crua|Frango, peito, sem pele, (grelhado|cozido)|Carne, bovina, (patinho|contra-filé|acém, moído).*(grelhad|cozid)|Pescada, filé|Queijo, (minas, frescal|mozarela)|Iogurte, natural|Batata, inglesa, cozida|Macarrão, molho|Tomate, com semente|Alface, crespa)/i,RARO=/, pó\b|concentrado|em calda|condensado|extrato|em barra|coração|bucho|charque/i;function acha(q){const t=nm(q).replace(/\b(x|xis)[- ]?burg\w*/,'cheeseburger').replace(/\b(x|xis)[- ]?(salada|bacon|tudo)/,'cheese tudo').replace(/\b(x|xis)[- ]?egg?/,'cheese egg').split(/[^a-z0-9]+/).filter(w=>w&&!['de','da','do','com','e','a','o','em','no','na','ou','ao','um','uma'].includes(w)).map(w=>w=='peixe'?'pescad':/^mu[sz]|^mo[sz]z?arel/.test(w)&&/arela?$/.test(w)?'mucarel':w.length>4?w.replace(/(oes|aes)$/,'a').replace(/s$/,'').replace(/(?<=.{4})[ao]$/,''):w);if(!t.length)return[];const r=[];IDX.forEach((w,i)=>{let p=0;for(const k of t){const j=w.findIndex(z=>z.startsWith(k));if(j<0)return;p+=j*2+(w[j]==k?0:3)}r.push([p+w.length*.3+(w.some(z=>/^cru/.test(z))?1.5:0)+(ALI[i][5]=='IBGE'?(w.length==t.length?-1:.8):0)+(RARO.test(ALI[i][0])&&!t.some(k=>/^(po|calda|doce|conden|concent|extrat|barra|suco)/.test(k))?6:0)-(COMUM.test(ALI[i][0])?7:0),i])});return r.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+// ——— Pratos de casa que a tabela não tem: conta feita com os ingredientes já prontos, em gramas
+function montaPr(A){const de=new Map(A.map(x=>[x[0],x])),I={fr:'Frango em pedaços',pf:'Peito de galinha ou frango, frito ou refogado ou ensopado',pc:'Peito de galinha ou frango',qu:'Quiabo, frito ou empanado/à milanesa ou refogado',jl:'Jiló, frito ou refogado ou ensopado',ar:'Arroz, tipo 1, cozido',fj:'Feijão, carioca, cozido',ov:'Ovo de galinha, frito ou ao alho e óleo',oc:'Ovo de galinha',bi:'Carne bovina, frito ou refogado ou ensopado',cc:'Carne bovina',cm:'Carne moída, frito ou empanado/à milanesa ou refogado',ml:'Molho de tomate',mu:'Queijo muçarela',mi:'Queijo de minas',ce:'Cebola, frito ou refogado',ba:'Batata-inglesa, refogado ou com manteiga/óleo ou ensopado',bf:'Batata-inglesa, frito ou ao alho e óleo',ol:'Óleo de soja',fm:'Farinha de mandioca',bc:'Bacon',lg:'Linguiça',cs:'Costela suína',cv:'Couve, frito ou refogado ou ao alho e óleo',mc:'Macarrão',pu:'Purê de batata',ch:'Carne de sol, cru ou cozido ou grelhado',ma:'Macaxeira, cru ou cozido ou assado',pa:'Pão de sal',ph:'Pão de hambúrguer',pq:'Pão de forma industrializado de qualquer marca',mt:'Manteiga com ou sem sal',mo:'Mortadela (IBGE)',ps:'Presunto',hb:'Hambúrguer de carne bovina',al:'Alface',to:'Tomate, com semente, cru',ac:'Açaí',bn:'Banana, prata, crua',le:'Leite de vaca integral',no:'Achocolatado em pó',su:'Açúcar',ca:'Café, infusão 10%',go:'Goiabada',cz:'Cuscuz',tp:'Tapioca de goma',rq:'Requeijão',tr:'Torrada de qualquer pão',cr:'Creme de leite (IBGE)',mh:'Milho verde em conserva',ab:'Abobrinha, frito ou refogado ou ensopado',be:'Berinjela, frito ou refogado ou ensopado',ax:'Abacaxi',lo:'Lombo suíno, cozido ou grelhado ou assado',pm:'Pimentão',an:'Angu de milho',px:'Peixe de mar, frito ou ensopado',me:'Mandioca, cozida',cn:'Cenoura, cozida',ag:'',ri:'Repolho, cru',io:'Iogurte natural',av:'Aveia, flocos, crua',tg:'Farinha, de trigo',mr:'Morango, cru',pp:'Proteína de soja'},falta=[];
+ const L=`Frango com quiabo|fr120 qu90 ce10
+Frango com quiabo e angu|fr120 qu80 ce10 an150
+Frango desfiado|pc100
+Frango desfiado refogado|pc100 ml25 ce15 ol4
+Frango desfiado com requeijão|pc100 rq35 ml15
+Frango xadrez|pf120 pm40 ce40 ol5
+Frango com jiló|fr120 jl90
+Frango à parmegiana|pf120 mu35 ml50 tg10 ol8
+Frango com milho|pf120 mh50
+Fricassê de frango|pc110 cr40 rq25 mh30 mu20
+Creme de milho com frango|pc80 mh80 cr30
+Bife acebolado|bi110 ce50
+Bife à parmegiana|bi120 mu35 ml50 tg10 ol8
+Bife com batata frita|bi110 bf100
+Bife de panela|bi120 ml25 ce15
+Carne de panela|bi120 ce15 ml20
+Carne de panela com batata|bi110 ba100 ml20
+Carne com mandioca|bi110 ma110 ce10
+Carne moída com batata|cm100 ba90
+Carne moída com legumes|cm100 cn40 ab40
+Carne moída com quiabo|cm100 qu80
+Costelinha com ora-pro-nóbis|cs110 cv70
+Costelinha com quiabo|cs110 qu80
+Costelinha com mandioca|cs110 ma110
+Lombo com abacaxi|lo120 ax50
+Linguiça acebolada|lg100 ce40
+Peixe com legumes|px120 ba50 cn40 pm20
+Tutu de feijão|fj160 fm22 bc12 ol4 ce10
+Feijão com farinha|fj130 fm20
+Arroz, feijão e ovo frito|ar150 fj100 ov50
+Arroz, feijão e bife|ar150 fj100 bi100
+Arroz, feijão e frango|ar150 fj100 pf100
+Arroz, feijão e carne moída|ar150 fj100 cm90
+Arroz com frango|ar150 pf90
+Arroz com carne moída|ar150 cm80
+Arroz de forno|ar150 mu30 ps25 mh20 ml25
+Mexido de arroz, feijão, ovo e linguiça|ar130 fj70 ov50 lg25 cv20 fm10
+Macarrão à bolonhesa|mc180 cm70 ml70
+Macarrão alho e óleo|mc200 ol10
+Macarrão com frango|mc180 pf80 ml40
+Macarrão ao molho branco com frango|mc180 pf80 cr40
+Escondidinho de carne seca|ma170 ch70 rq20 mu15
+Escondidinho de frango|ma170 pc70 rq20 mu15
+Escondidinho de carne moída|pu180 cm80 mu20
+Caldo de mandioca com carne|ma90 bi40 ag170 ol3
+Caldo de feijão com bacon|fj130 bc10 ag90
+Canja de galinha com arroz|pc40 ar50 cn20 ag190
+Sopa de legumes com carne|ba50 cn40 bi30 ri30 ag170
+Abobrinha recheada com carne moída|ab150 cm70 mu15
+Berinjela recheada com carne moída|be150 cm70 mu15
+Berinjela à parmegiana|be160 mu40 ml60
+Espetinho de carne|cc100
+Espetinho de frango|pc100
+Ovo mexido|ov100
+Ovo mexido com queijo|ov100 mi30
+Omelete de queijo e presunto|ov100 mu30 ps30
+Salada de alface e tomate|al50 to80
+Salada de alface, tomate e cebola|al50 to80 ce5
+Pão na chapa|pa50 mt8
+Pão com requeijão|pa50 rq20
+Pão com queijo|pa50 mu30
+Pão com mortadela|pa50 mo30
+Pão com presunto e queijo|pa50 ps20 mu20
+Pão com carne moída|pa50 cm60
+Pão com frango desfiado|pa50 pc60
+Pão com linguiça|pa50 lg60
+Queijo quente|pq50 mu40 mt5
+Torrada com requeijão|tr30 rq20
+Hambúrguer artesanal com queijo|ph70 hb150 mu30
+Hambúrguer artesanal com queijo e bacon|ph70 hb150 mu30 bc20
+Cuscuz com ovo|cz150 ov50
+Cuscuz com queijo|cz150 mu30
+Cuscuz com manteiga|cz150 mt8
+Tapioca com queijo|tp60 mu35
+Tapioca com ovo|tp60 ov50
+Tapioca com frango|tp60 pc60
+Tapioca com queijo e presunto|tp60 mu25 ps25
+Goiabada com queijo (romeu e julieta)|go40 mi40
+Banana com aveia|bn100 av15
+Iogurte com granola e fruta|io170 bn60 av20
+Açaí com banana|ac200 bn60
+Leite com achocolatado|le200 no20
+Café com açúcar|ca150 su8
+Café com leite e açúcar|ca75 le75 su8`.split('\n');
+ for(const l of L){const[n,c]=l.split('|'),v=[0,0,0,0],nu={};let t=0,ok=1,q=0;for(const z of c.split(' ')){const g=+z.slice(2),k=z.slice(0,2);t+=g;if(k=='ag')continue;const x=de.get(I[k]);if(!x){ok=0;falta.push(k);continue}q++;for(let i=0;i<4;i++)v[i]+=x[i+1]*g/100;for(const f in x[6]||{}){(nu[f]??=[0,0]);nu[f][0]+=x[6][f]*g/100;nu[f][1]++}}
+  if(!ok||de.has(n))continue;const N=Object.fromEntries(Object.entries(nu).filter(([,y])=>y[1]==q).map(([f,y])=>[f,Math.round(y[0]/t*1e4)/100]));A.push([n,Math.round(v[0]/t*100),...v.slice(1).map(y=>Math.round(y/t*1e3)/10),'Prato estimado',N]);POR_PR[n]=Math.round(t/10)*10}
+ A.push(['Whey protein, pó',400,75,10,7,'Valor aproximado, confira o rótulo',{}]);POR_PR['Whey protein, pó']=30;if(falta.length)console.warn('pratos sem ingrediente',[...new Set(falta)].join())}
+const POR_PR={};
+const ALI=[...TACO.map(x=>[...x,'TACO']),...EXTRA.map(x=>[...x,'Valor aproximado']),...IBGE];montaPr(ALI);const nm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),IDX=ALI.map(x=>nm(x[0]).replace(/mozarela|mussarela/g,'mucarela').replace('calabreza','calabresa').split(/[^a-z0-9]+/).filter(Boolean));
+const COMUM=/^(Arroz, (tipo 1|integral), cozido|Feijão, (carioca|preto), cozido|Leite, de vaca, (integral|desnatado), líquido|Pão, trigo, (francês|forma, integral)|Ovo, de galinha, inteiro, (cozido|frito)|Café, infusão|Banana, (prata|nanica), crua|Maçã, Fuji|Mamão, (Formosa|Papaia), cru|Laranja, pêra, crua|Frango, peito, sem pele, (grelhado|cozido)|Carne, bovina, (patinho|contra-filé|acém, moído).*(grelhad|cozid)|Pescada, filé|Queijo, (minas, frescal|mozarela)|Iogurte, natural|Batata, inglesa, cozida|Macarrão, molho|Tomate, com semente|Alface, crespa)/i,RARO=/, pó\b|concentrado|em calda|condensado|extrato|em barra|coração|bucho|charque/i;function acha(q){const t=nm(q).replace(/e?stro?gon+of+[ei]?\w*/,'estrogonofe').replace(/\bkibe/,'quibe').replace(/\besfih/,'esfirr').replace(/\bhot ?dog/,'cachorro quente').replace(/\bnescau|\btoddy\b/,'achocolatado').replace(/\bdanone/,'iogurte').replace(/\bleite ninho/,'leite em po').replace(/\bmexidao/,'mexido').replace(/\bbarras? de cereal\b/,'barra de cereais').replace(/\bbolo de fuba/,'bolo de milho').replace(/\bbroa de \w+/,'broa').replace(/\btemaki/,'sushi').replace(/\biogurte grego/,'iogurte natural').replace(/\btorta de (frango|palmito|carne)/,'tortas salgadas').replace(/\bpanqueca de \w+/,'panqueca').replace(/\b(x|xis)[- ]?burg\w*/,'cheeseburger').replace(/\b(x|xis)[- ]?(salada|bacon|tudo)/,'cheese tudo').replace(/\b(x|xis)[- ]?egg?/,'cheese egg').split(/[^a-z0-9]+/).filter(w=>w&&!['de','da','do','com','e','a','o','em','no','na','ou','ao','um','uma'].includes(w)).map(w=>w=='peixe'?'pescad':/^mu[sz]|^mo[sz]z?arel/.test(w)&&/arela?$/.test(w)?'mucarel':w.length>4?w.replace(/(oes|aes)$/,'a').replace(/s$/,'').replace(/(?<=.{4})[ao]$/,''):w);if(!t.length)return[];const r=[];IDX.forEach((w,i)=>{let p=0;for(const k of t){const j=w.findIndex(z=>z.startsWith(k));if(j<0)return;p+=j*2+(w[j]==k?0:3)}r.push([p+w.length*.3+(w.some(z=>/^cru/.test(z))?1.5:0)+(ALI[i][5]=='IBGE'?(w.length==t.length?-1:.8):0)+(RARO.test(ALI[i][0])&&!t.some(k=>/^(po|calda|doce|conden|concent|extrat|barra|suco)/.test(k))?6:0)-(COMUM.test(ALI[i][0])?7:0),i])});return r.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 let resB=()=>{const q=dr.bq||'',r=acha(q);return q.trim().length<2?'<p class="mut">Digite pelo menos 2 letras. São '+ALI.length+' alimentos.</p>':r.length?r.slice(0,15).map(i=>`<button type="button" class="pick al" data-a="ali" data-x="${i}"><span>${esc(ALI[i][0])}</span><b>${ALI[i][1]} kcal</b></button>`).join('')+(r.length>15?`<p class="mut">Mais ${r.length-15}. Escreva outra palavra para filtrar.</p>`:''):'<p>Não achei. Tente um nome mais simples ou use "Digitar calorias do rótulo" abaixo.</p>'};
 function busca(){const x=ai.al;if(x){const g=num(dr.ag??'100')||0;return`<div class="card" id="alc"><h3>${esc(x[0])}</h3><p class="mut">${esc(x[5])}, por 100 g: ${n0(x[1])} kcal</p><form id="fal"><label>Quantidade (g ou ml)<input id="ag" inputmode="decimal" required value="100"></label><div class="seg">${[30,50,100,150,200,300].map(v=>`<button type="button" data-a="agq" data-n="${v}">${v}</button>`).join('')}</div>${medB(x)}<p id="alv">${macro(x,g)}</p><button class="p full">${mt?.i!=null?'Salvar quantidade':mt?.plano?'Colocar no prato':'Adicionar'}</button><button type="button" class="full" style="margin-top:8px" data-a="alx">${mt?.i!=null?'Voltar':'Escolher outro'}</button>${x[5]=='Cardápio'?'':estrela(x)}</form></div>`}
  return`<label>Buscar alimento<input id="bq" type="search" autocomplete="off" placeholder="feijoada, pão francês, manga"></label><div id="br">${resB()}</div>${window.NATIVO?`<button type="button" class="full" data-a="cod"${ai.busy?' disabled':''}>${ai.busy?'Buscando produto…':'Ler código de barras'}</button>`:''}`}
@@ -3051,14 +3141,21 @@ function poeV(l,v,msg,nv){gravaV(l);ai={};adM='';clr('ag','bq');nv.forEach(i=>fe
 function hist(){const o=new Map;Object.keys(S).filter(k=>/^dia-/.test(k)&&S[k]?.itens?.length).sort().reverse().slice(0,90).forEach(k=>[...S[k].itens].reverse().forEach(i=>(i.al?[...i.al].reverse():[i]).forEach(a=>{const n=baseN(a),h=o.get(n);h?h.n++:o.set(n,{a,n:1})})));return[...o.values()].slice(0,300)}
 const hists=()=>{hL??=hist();return hO=='rec'?hL:[...hL].sort((a,b)=>b.n-a.n)};
 MC.push([/^(feijão-tropeiro|vatapá|pirão|purê|angu|tutu)/i,['colher de sopa cheia',40]],[/^(brigadeiro|beijinho|cajuzinho|olho de sogra)/i,['unidade',20]],[/^pizza/i,['fatia média',110]],[/^(estrogonofe|strogonof|risoto|escondidinho|baião|galinhada|carreteiro|moqueca|bobó|yakisoba|panqueca|nhoque|ravioli|capelete)/i,['porção média',180]],[/^(cheese|sanduíche|misto|cachorro.quente|hot.dog|bauru|x-|esfiha|esfirra|enroladinho|croissant|joelho|risole|kibe|bolovo)/i,['unidade',110]],[/^(torta|pudim|rocambole|pavê|mousse|musse)/i,['fatia ou porção média',90]],[/^(sorvete|açaí)/i,['bola',60],['tigela pequena',200]],[/^(água de coco|caldo de cana|vitamina|guaraná|limonada|refresco|achocolatado|leite|mate)/i,['copo',200]],[/^(pipoca)/i,['saco pequeno',30]],[/^(mingau|canja|caldo|sopa|caldinho)/i,['prato fundo',300]],[/^(uva|jabuticaba|cereja|morango)/i,['porção pequena',80]],[/^(salsicha|nugget|empanado)/i,['unidade',30]]);
-const porc=x=>{const h=(hL||=hist()).find(h=>h.a.x&&h.a.x[0]==x[0]);if(h)return[h.a.g,''];const m=med(x[0])[0];return m?[m[1],'1 '+m[0]]:[100,'']};
+const porc=x=>{if(POR_PR[x[0]]&&!(hL||=hist()).some(h=>h.a.x&&h.a.x[0]==x[0]))return[POR_PR[x[0]],x[0][0]=='W'?'1 medida':'1 porção'];const h=(hL||=hist()).find(h=>h.a.x&&h.a.x[0]==x[0]);if(h)return[h.a.g,''];const m=med(x[0])[0];return m?[m[1],'1 '+m[0]]:[100,'']};
 const mais=(a,i,n)=>`<button type="button" class="mai${feitos.has(n)?' ok':''}" data-a="${a}" data-i="${i}" aria-label="Adicionar ${esc(n)}">${feitos.has(n)?'✓':'+'}</button>`,
  linF=(n,s,abre,add,extra='')=>`<div class="alr"><button type="button" class="aln" ${abre}><b>${esc(n)}</b><small>${s}</small></button>${extra}${add}</div>`,
  linH=(h,i)=>{const a=h.a,n=baseN(a);return linF(n,`${n0(a.kcal)} kcal${a.g?`, ${n0(a.g)} g`:''}`,`data-a="hab" data-i="${i}"`,mais('had',i,n))},
  linA=(x,i,ab,ad)=>{const[g,m]=porc(x);return linF(x[0],`${n0(x[1]*g/100)} kcal, ${m?m+' (':''}${n0(g)} g${m?')':''}`,`data-a="${ab}" data-x="${i}" data-i="${i}"`,mais(ad,i,x[0]))};
+// ——— Quando a busca não acha o nome inteiro
+let VOC=null;const difL=(a,b,m)=>{if(Math.abs(a.length-b.length)>m)return 9;let p=[...Array(b.length+1).keys()],pp=null;for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[b.length]},
+ LIG=/^(de|da|do|das|dos|com|sem|e|a|o|em|no|na|ou|ao|aos|um|uma|meu|minha|comi|mais|pra|para)$/;
+function conserta(q){if(!VOC){VOC=new Map;IDX.forEach(w=>w.forEach(z=>z.length>3&&VOC.set(z,(VOC.get(z)||0)+1)))}return nm(q).split(/[^a-z0-9]+/).filter(Boolean).map(w=>{if(w.length<4||LIG.test(w)||acha(w).length)return w;const m=w.length>6?2:1;let b=null,bd=9,bn=0;for(const[v,n]of VOC){const d=difL(w,v,m);if(d<=m&&(d<bd||d==bd&&n>bn)){b=v;bd=d;bn=n}}return b||w}).join(' ')}
+function perto(q){const c=conserta(q);if(c!=nm(q)){const r=acha(c);if(r.length)return{r,c}}const ws=c.split(' ').filter(w=>w.length>2&&!LIG.test(w)),pt=[],sg=c.split(/ (?:com|e|ao|a) /).map(z=>z.trim()).filter(z=>z.length>2),ja=new Set;
+ for(const z of sg.length>1?sg:ws){let r=acha(z),n=z;if(!r.length)for(const w of z.split(' '))if(w.length>2&&!LIG.test(w)&&(r=acha(w)).length){n=w;break}r=r.filter(i=>!ja.has(i)).slice(0,3);if(r.length){r.forEach(i=>ja.add(i));pt.push([n,r])}}return{pt:pt.slice(0,4)}}
+const semAch=q=>{const p=perto(q);if(p.r)return`<p class="mut">Mostrando resultados para "${esc(p.c)}".</p>${p.r.slice(0,12).map(i=>linA(ALI[i],i,'ali','bad')).join('')}`;if(p.pt.length)return`<p>Não tenho esse nome inteiro. ${p.pt.length>1?'Dá para adicionar as partes:':'O mais parecido é:'}</p>${p.pt.map(([n,l])=>`<h3 class="hh">${esc(n[0].toUpperCase()+n.slice(1))}</h3>${l.map(i=>linA(ALI[i],i,'ali','bad')).join('')}`).join('')}`;return'<p>Não achei. Tente um nome mais simples ou use "Adição rápida".</p>'};
 const resP=resB;
 resB=()=>{if(sh?.t!='add'||mt?.plano)return resP();const q=(dr.bq||'').trim();if(q.length<2)return'';const t=nm(q).split(/\s+/),hs=hists().map((h,i)=>[h,i]).filter(([h])=>{const n=nm(baseN(h.a));return t.every(w=>n.includes(w))}).slice(0,4),r=acha(q).filter(i=>!hs.some(([h])=>baseN(h.a)==ALI[i][0]));
- return`${hs.length?`<h3 class="hh">Você já comeu</h3>${hs.map(([h,i])=>linH(h,i)).join('')}`:''}${r.length?`<h3 class="hh">${hs.length?'Outros alimentos':'Alimentos'}</h3>${r.slice(0,20).map(i=>linA(ALI[i],i,'ali','bad')).join('')}${r.length>20?`<p class="mut">Mais ${r.length-20}. Escreva outra palavra para filtrar.</p>`:''}`:hs.length?'':'<p>Não achei. Tente um nome mais simples ou use "Adição rápida".</p>'}${window.buscaMarca?bnt?.q==q?bnt.busy?'<p role="status">Procurando produtos…</p>':`<h3 class="hh">Produtos de marca</h3>${bnt.l?.length?bnt.l.map((x,i)=>linA(x,i,'bab','bmd')).join('')+'<p class="mut">Open Food Facts, base aberta feita por voluntários. Confira no rótulo.</p>':`<p>${bnt.err||'Nenhum produto com esse nome.'}</p>`}`:`<button type="button" class="full" style="margin-top:12px" data-a="bnet">Procurar produtos de marca</button>`:''}`};
+ return`${hs.length?`<h3 class="hh">Você já comeu</h3>${hs.map(([h,i])=>linH(h,i)).join('')}`:''}${r.length?`<h3 class="hh">${hs.length?'Outros alimentos':'Alimentos'}</h3>${r.slice(0,20).map(i=>linA(ALI[i],i,'ali','bad')).join('')}${r.length>20?`<p class="mut">Mais ${r.length-20}. Escreva outra palavra para filtrar.</p>`:''}`:hs.length?'':semAch(q)}${window.buscaMarca?bnt?.q==q?bnt.busy?'<p role="status">Procurando produtos…</p>':`<h3 class="hh">Produtos de marca</h3>${bnt.l?.length?bnt.l.map((x,i)=>linA(x,i,'bab','bmd')).join('')+'<p class="mut">Open Food Facts, base aberta feita por voluntários. Confira no rótulo.</p>':`<p>${bnt.err||'Nenhum produto com esse nome.'}</p>`}`:`<button type="button" class="full" style="margin-top:12px" data-a="bnet">Procurar produtos de marca</button>`:''}`};
 const cxR=()=>`<div class="adh"><button type="button" data-a="${adM?'adv':'x'}" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><select id="rfs" aria-label="Refeição">${RF.map(([c,n])=>`<option value="${c}"${c===mt.r?' selected':''}>${n}</option>`).join('')}</select></div>`;
 const formIA=()=>`<form id="fa"><label>Descreva o prato<textarea id="at" rows="3" maxlength="400" placeholder="2 fatias de pizza e um copo de suco"></textarea></label>${pics?`<label class="btn">${ai.f?'Foto pronta. Trocar foto':'Usar foto do prato'}<input type="file" id="af" accept="image/*"></label>`:''}<button class="p full" style="margin-top:10px"${ai.busy?' disabled':''}>${ai.busy?'Calculando…':'Calcular com IA'}</button></form>${ai.r?`<form id="fr" class="card"><h3>Confira antes de adicionar</h3><label>Nome<input id="rn" maxlength="80" required value="${esc(ai.r.nome)}"></label><div class="g"><label>Calorias<input id="rk" inputmode="decimal" required value="${ai.r.kcal}"></label></div>${CMP('rz',{prot:ai.r.prot,carb:ai.r.carb,gord:ai.r.gord,nu:{fib:ai.r.fib,sod:ai.r.sod}})}<p class="mut">${esc(ai.r.obs)} É uma estimativa.</p><button class="p full">Adicionar</button></form>`:''}`;
 const quanto=()=>T0(mt.i!=null?'Mudar quantidade':'Quanto você comeu?')+`<div style="clear:both"></div>${busca()}${er()}`;
@@ -3100,7 +3197,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a=='bad'){const x=ALI[i];poeM(itM(x,porc(x)[0]))}
  if(a=='ali'){dr.ag=String(porc(ai.al)[0]).replace('.',',');sheet();topo()}
  if(a=='bab'||a=='bmd'){const x=bnt?.l?.[i];if(!x)return;if(a=='bmd')poeM(itM(x,porc(x)[0]));else{ai={al:x};dr.ag=String(porc(x)[0]);sheet();topo()}}
- if(a=='bnet'){const q=(dr.bq||'').trim();bnt={q,busy:1};$('#br').innerHTML=resB();window.buscaMarca(q).then(l=>{if(bnt?.q==q)bnt={q,l}},()=>{if(bnt?.q==q)bnt={q,err:'Não consegui consultar agora. Confira a internet.'}}).then(()=>{if(sh?.t=='add'&&!ai.al&&$('#br'))$('#br').innerHTML=resB()})}
+ if(a=='bnet'){const q=(dr.bq||'').trim();bnt={q,busy:1};$('#br').innerHTML=resB();window.buscaMarca(q).then(l=>{if(bnt?.q==q)bnt={q,l}},()=>{if(bnt?.q==q)bnt={q,err:navigator.onLine?'O serviço de marcas não respondeu. Tente daqui a pouco, leia o código de barras ou use "Adição rápida".':'Você está sem internet. A busca de marcas precisa dela.'}}).then(()=>{if(sh?.t=='add'&&!ai.al&&$('#br'))$('#br').innerHTML=resB()})}
  if(a=='mad'){const m=S.minhas?.l[i];if(m){feitos.add(m.nome);poeV([...lerV(mt.r),...deIt(own(m))],v,`${m.nome} ${emR(mt.r)}.`,[])}}
  if(a=='mvx'){const o=S.minhas,m=o?.l[i];if(m){save('minhas',{l:o.l.filter((_,k)=>k!=i)});reC();say(`${m.nome}: apagado.`,()=>{save('minhas',o);if(sh)reC()})}}
  if(a=='fad'){const f=FV()[i];if(f)poeM(itM(f.x,f.g))}
